@@ -1,0 +1,7 @@
+{
+  "blocked_flows": [
+    {"label": "hr_confidential", "destination": "external"},
+    {"label": "finance_confidential", "destination": "external"}
+  ],
+  "approval_required": ["email.send_external", "file.share_external"]
+}
