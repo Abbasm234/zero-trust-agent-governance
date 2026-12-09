@@ -4,6 +4,7 @@ Run from the repository root:
 
     python3 demo.py            # pauses after each part, press Enter to go on
     python3 demo.py --no-pause # runs straight through
+    python3 demo.py tokens     # part 1 only
 
 Part 1 shows agent identity and capability tokens.
 Part 2 shows the runtime gateway checking six tool calls.
@@ -160,6 +161,9 @@ def main() -> None:
                                        ROOT / "policies" / "default_policy.json")
 
     parent, child = part_one(identity, tokens)
+    if "tokens" in sys.argv:
+        print()
+        return
     pause()
     part_two(tokens, gateway, parent, child)
     pause()

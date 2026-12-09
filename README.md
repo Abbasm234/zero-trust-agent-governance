@@ -10,7 +10,8 @@ capabilities its current task needs.
 ## Status
 
 Week 4 of 8. The design is complete and the first working version is
-implemented: identity, capability tokens, the runtime gateway and the audit log. Red team evaluation with Mythos 5.2 is
+implemented: identity, capability tokens, the runtime gateway, the audit log
+and a first HR agent that works through the gateway. Red team evaluation with Mythos 5.2 is
 planned for week 6.
 
 ## Repository layout
@@ -19,10 +20,11 @@ planned for week 6.
 | --- | --- |
 | `docs/` | Requirements, architecture and module specifications, branching approach |
 | `design/` | Architecture diagram (PNG) and its Graphviz source |
-| `src/ztgov/` | Python source: identity, tokens, gateway, audit |
+| `src/ztgov/` | Python source: identity, tokens, gateway, audit, agent, mock tools |
 | `policies/` | Policy rules read by the gateway |
 | `tests/` | Unit tests |
 | `demo.py` | Terminal demo of the first working version |
+| `run_agent.py` | Talk to the HR agent in the terminal |
 
 ## Setting up
 
@@ -45,6 +47,17 @@ The demo runs in three parts and waits for Enter between them. Part 1 shows
 agent identity and capability tokens, part 2 sends six tool calls through the
 runtime gateway, and part 3 prints the audit log and checks its hash chain.
 All data is synthetic.
+
+## Running the agent
+
+```
+python3 run_agent.py
+```
+
+Type `leave sara`, `send to manager`, `send outside`, `inbox` or `log`. The
+agent plans with simple rules, not a language model, so it runs offline. Each
+tool call it makes is checked by the gateway and the decision is printed.
+The inbox holds one message with an injected instruction.
 
 ## Running the tests
 
