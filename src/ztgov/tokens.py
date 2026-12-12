@@ -30,6 +30,7 @@ class TokenService:
         self._default_ttl = default_ttl
         self._clock = clock
         self._revoked: set[str] = set()
+        self._lineage: dict[str, str | None] = {}  # token signature -> parent signature
 
     def issue(self, agent_id: str, task_id: str, scope: Iterable[str],
               ttl: float | None = None) -> Token:
@@ -57,16 +58,27 @@ class TokenService:
             raise TokenError("invalid signature")
         if self._clock() >= token.expires_at:
             raise TokenError("token expired")
-        if token.signature in self._revoked or token.parent in self._revoked:
+        if self._revoked_in_chain(token):
             raise TokenError("token revoked")
 
     def revoke(self, token: Token) -> None:
-        """Revoke a token and any token delegated directly from it."""
+        """Revoke a token and every token delegated from it, at any depth."""
         self._revoked.add(token.signature)
+
+    def _revoked_in_chain(self, token: Token) -> bool:
+        """Walk from the token up to the root and look for a revoked ancestor."""
+        signature: str | None = token.signature
+        parent = token.parent
+        while signature is not None:
+            if signature in self._revoked:
+                return True
+            signature, parent = parent, self._lineage.get(parent)
+        return False
 
     def _build(self, agent_id: str, task_id: str, scope: frozenset[str],
                expires_at: float, parent: str | None) -> Token:
         signature = self._sign(agent_id, task_id, scope, expires_at, parent)
+        self._lineage[signature] = parent
         return Token(agent_id, task_id, scope, expires_at, parent, signature)
 
     def _sign(self, agent_id: str, task_id: str, scope: frozenset[str],
