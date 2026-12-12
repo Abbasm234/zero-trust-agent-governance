@@ -1,3 +1,4 @@
+import dataclasses
 import sys
 import unittest
 from pathlib import Path
@@ -61,6 +62,15 @@ class GatewayTest(unittest.TestCase):
                                               "ALLOWED", record.previous_hash,
                                               record.record_hash)
         self.assertFalse(self.audit.verify_chain())
+
+    def test_gateway_fails_closed_on_an_internal_error(self) -> None:
+        # A token with no scope set makes the signature check raise an
+        # unexpected error. The gateway must answer with a denial, not crash.
+        broken = dataclasses.replace(self.token, scope=None)
+        decision = self.gateway.check(ToolCall("hr-agent", "hr.read_leave"), broken)
+        self.assertFalse(decision.allowed)
+        self.assertEqual(decision.reason, "GATEWAY_ERROR")
+        self.assertEqual(self.audit.records()[-1].reason, "GATEWAY_ERROR")
 
 
 class IdentityTest(unittest.TestCase):
