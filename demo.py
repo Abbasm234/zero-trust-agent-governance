@@ -26,7 +26,7 @@ from ztgov.gateway import Gateway, ToolCall, Value
 from ztgov.identity import IdentityService
 from ztgov.tokens import TokenError, TokenService
 
-PAUSE = "--no-pause" not in sys.argv
+PAUSE = "--no-pause" not in sys.argv and sys.stdin.isatty()  # never wait inside an IDE run window
 COLOUR = sys.stdout.isatty()
 GREEN, RED, BOLD, RESET = ("\033[32m", "\033[31m", "\033[1m", "\033[0m") if COLOUR else ("",) * 4
 

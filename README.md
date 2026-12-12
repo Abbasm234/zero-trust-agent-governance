@@ -9,10 +9,20 @@ capabilities its current task needs.
 
 ## Status
 
-Week 4 of 8. The design is complete and the first working version is
-implemented: identity, capability tokens, the runtime gateway, the audit log
-and a first HR agent that works through the gateway. Red team evaluation with Mythos 5.2 is
+Week 5 of 8. The core logic is implemented and unit tested: identity, capability
+tokens with delegation and revocation, the runtime gateway, the audit log and an
+HR agent that works through the gateway. Red team evaluation with Mythos 5.2 is
 planned for week 6.
+
+## Releases
+
+| Tag | Milestone |
+| --- | --- |
+| `v0.1.0` | Initial development: design documents, identity, tokens, gateway, audit log |
+| `v0.2.0` | Working demo and HR agent behind the gateway |
+| `v0.3.0` | Core logic and unit testing complete |
+
+Version numbers follow Semantic Versioning. Versions below 1.0.0 are development releases.
 
 ## Repository layout
 
@@ -25,6 +35,7 @@ planned for week 6.
 | `tests/` | Unit tests |
 | `demo.py` | Terminal demo of the first working version |
 | `run_agent.py` | Talk to the HR agent in the terminal |
+| `run_tests.py` | Run every unit test with one command |
 
 ## Setting up
 
@@ -62,8 +73,10 @@ The inbox holds one message with an injected instruction.
 ## Running the tests
 
 ```
-python3 -m unittest discover -s tests -v
+python3 run_tests.py
 ```
+
+or `python3 -m unittest discover -s tests -v`.
 
 The code uses only the Python standard library (Python 3.10 or later).
 
@@ -71,5 +84,6 @@ The code uses only the Python standard library (Python 3.10 or later).
 
 - `main` holds reviewed documentation, design files and code that passes its tests.
 - `development` holds work in progress. Changes are merged into `main` at the end of each weekly phase.
+- Short branches such as `fix/revocation` hold one change and are merged into `development`.
 
 See `docs/branching-strategy.md` for details.
