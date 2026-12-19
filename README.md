@@ -9,10 +9,56 @@ capabilities its current task needs.
 
 ## Status
 
-Week 5 of 8. The core logic is implemented and unit tested: identity, capability
-tokens with delegation and revocation, the runtime gateway, the audit log and an
-HR agent that works through the gateway. Red team evaluation with Mythos 5.2 is
-planned for week 6.
+The local Unit 6 prototype runs three scripted roles through one gateway.
+Its policy checks apply to the integrated command interface. The original HR
+demo is retained separately. The Mythos 5.2 evaluation is still pending.
+
+## Integrated session
+
+Run these commands from the project root with Python 3.12 and SQLite support.
+No third party runtime dependencies are required.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+export ZTG_TTL=300
+export ZTG_POLICY=policies/default_policy.json
+python3 -m compileall -q src run_system.py evaluate.py
+python3 run_tests.py
+python3 run_system.py handoff
+python3 run_system.py
+```
+
+The handoff command in a fresh process opens ticket 1 for AED 1250.
+In the interactive session use `leave sara`, `internal omar`, `external sara`,
+`inbox`, `finance`, `handoff`, `share`, and `quit`. The share prompt accepts
+a single y for this request only. External HR transfers are always refused.
+In single request mode an allowed request returns 0, denial returns 1 and
+invalid input or configuration returns 2. Use fake data only. The local
+operator is trusted. One process owns the policies, signing secrets, synthetic
+SQLite data, mock tools and audit trail. Closing it discards this state.
+This setup does not isolate arbitrary Python code or authenticate a human.
+
+ZTG_TTL accepts whole seconds from 1 through 300 and defaults to 300.
+ZTG_POLICY defaults to the included JSON file. An override must retain both
+external blocks and both approval rules. Restart after a policy change.
+
+## Local measurements
+
+```sh
+python3 evaluate.py
+python3 evaluate.py --save results
+```
+
+Use a new directory name each time. The runner checks ten fixed tasks against
+expected results and effects with and without the checks. It simulates consent
+for a public file. Direct calls are confined to the evaluation script. It also
+times three reads, alternating the order within pairs and discarding 100 warmup
+pairs per read. Added time equals guarded time minus direct time in each pair.
+The summary shows medians and nearest rank 95th percentiles in microseconds.
+The CSV retains nanoseconds, including negative differences. Measurements
+exclude planning, setup, output, approval delays and network traffic.
+These are local functional and timing checks, not a red team evaluation.
 
 ## Releases
 
