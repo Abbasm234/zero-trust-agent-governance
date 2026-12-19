@@ -33,9 +33,12 @@ class Decision:
 
 
 class Gateway:
-    def __init__(self, tokens: TokenService, audit: AuditLog, policy: dict) -> None:
+    def __init__(self, tokens: TokenService, audit: AuditLog, policy: dict,
+                 approve=None) -> None:
         self._tokens = tokens
         self._audit = audit
+        self._approve = approve
+        self._review = frozenset(policy.get("approval_required", []))
         self._blocked = {
             (rule["label"], rule["destination"])
             for rule in policy.get("blocked_flows", [])
@@ -69,4 +72,11 @@ class Gateway:
         for value in call.data:
             if (value.label, call.destination) in self._blocked:
                 return Decision(False, "BLOCKED_FLOW")
+        if call.action in self._review:
+            if self._approve is None or self._approve(call) is not True:
+                return Decision(False, "APPROVAL_REQUIRED")
+            try:
+                self._tokens.verify(token)  # Approval may take time.
+            except TokenError:
+                return Decision(False, "INVALID_TOKEN")
         return Decision(True, "ALLOWED")
