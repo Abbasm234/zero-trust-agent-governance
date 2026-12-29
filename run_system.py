@@ -37,7 +37,7 @@ def show(system, request):
 def main():
     try:
         system = System(approve)
-    except (ValueError, OSError, TypeError, KeyError) as error:
+    except Exception as error:  # Any failure to start counts as a rejected configuration.
         print(f"Configuration rejected: {error}", file=sys.stderr)
         return 2
     with closing(system):

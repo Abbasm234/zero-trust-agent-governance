@@ -22,6 +22,10 @@ class IdentityService:
             return False
         return hmac.compare_digest(self._sign(agent_id, role), credential)
 
+    def revoke(self, agent_id: str) -> None:
+        """Remove an agent. Its credential stops working, so it gets no new task."""
+        self._agents.pop(agent_id, None)
+
     def role_of(self, agent_id: str) -> str | None:
         return self._agents.get(agent_id)
 

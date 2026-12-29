@@ -1,0 +1,5 @@
+line-length = 110
+
+[lint]
+select = ["E", "F", "W"]
+ignore = ["E402"]  # the scripts and tests add src to the path before they import

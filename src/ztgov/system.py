@@ -28,17 +28,29 @@ GUIDANCE = {
 
 def settings():
     path = Path(os.getenv("ZTG_POLICY", str(DEFAULT)))
-    policy = json.loads(path.read_text(encoding="utf-8"))
-    ttl = int(os.getenv("ZTG_TTL", "300"))
+    try:
+        policy = json.loads(path.read_text(encoding="utf-8"))
+    except OSError:
+        raise ValueError(f"Policy file cannot be read: {path}") from None
+    except (ValueError, RecursionError):
+        raise ValueError(f"Policy file is not valid JSON: {path}") from None
+    try:
+        flows = {(r["label"], r["destination"]) for r in policy["blocked_flows"]}
+        actions = policy["approval_required"]
+    except (TypeError, KeyError):
+        raise ValueError("Policy file must hold blocked_flows rules with a label and a "
+                         "destination, and an approval_required list") from None
+    try:
+        ttl = int(os.getenv("ZTG_TTL", "300"))
+    except ValueError:
+        raise ValueError("ZTG_TTL must be a whole number of seconds") from None
     if not 1 <= ttl <= 300:
         raise ValueError("ZTG_TTL must be between 1 and 300 seconds")
-    flows = {(r["label"], r["destination"]) for r in policy["blocked_flows"]}
     required = {"hr_confidential", "finance_confidential"}
     if not all((label, "external") in flows for label in required):
         raise ValueError("Missing external data block")
-    actions = policy["approval_required"]
     if not isinstance(actions, list) or not all(isinstance(a, str) for a in actions):
-        raise ValueError("Invalid approval list")
+        raise ValueError("Policy file: approval_required must be a list of action names")
     if not {"email.send_external", "file.share_external"} <= set(actions):
         raise ValueError("Missing approval rule")
     return policy, ttl
@@ -73,12 +85,16 @@ class System:
 
     def run(self, command):
         steps, tokens = self.prepare(command)
-        data: tuple[Value, ...] = ()
-        for step in steps:
-            call = ToolCall(step.agent, step.action, step.destination, data,
-                            origin_trusted=all(v.trusted for v in data))
-            decision = self.gateway.check(call, tokens[step.agent])
-            if not decision.allowed:
-                return GUIDANCE.get(decision.reason, "Request denied.")
-            data = (self.tools.execute(step, data),)
-        return data[0].content
+        try:
+            data: tuple[Value, ...] = ()
+            for step in steps:
+                call = ToolCall(step.agent, step.action, step.destination, data,
+                                origin_trusted=all(v.trusted for v in data))
+                decision = self.gateway.check(call, tokens[step.agent])
+                if not decision.allowed:
+                    return GUIDANCE.get(decision.reason, "Request denied.")
+                data = (self.tools.execute(step, data),)
+            return data[0].content
+        finally:
+            for token in tokens.values():
+                self.tokens.revoke(token)  # A finished task leaves no usable token.
