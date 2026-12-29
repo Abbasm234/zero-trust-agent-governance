@@ -81,6 +81,14 @@ class IdentityTest(unittest.TestCase):
         self.assertFalse(identity.authenticate("hr-agent", "wrong"))
         self.assertFalse(identity.authenticate("unknown-agent", credential))
 
+    def test_revoked_agent_no_longer_authenticates(self) -> None:
+        identity = IdentityService(b"id-secret")
+        credential = identity.register("hr-agent", "hr")
+        identity.revoke("hr-agent")
+        self.assertFalse(identity.authenticate("hr-agent", credential))
+        self.assertIsNone(identity.role_of("hr-agent"))
+        identity.revoke("never-registered")
+
 
 if __name__ == "__main__":
     unittest.main()

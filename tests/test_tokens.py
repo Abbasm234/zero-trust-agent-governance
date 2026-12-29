@@ -84,6 +84,37 @@ class TokenServiceTest(unittest.TestCase):
         with self.assertRaises(TokenError):
             self.service.verify(child)
 
+    def test_lifetime_above_five_minutes_is_refused(self) -> None:
+        for seconds in (301, 3600, 0, -1):
+            with self.assertRaises(TokenError):
+                self.service.issue("hr-agent", "task-1", {"hr.read_leave"}, ttl=seconds)
+        with self.assertRaises(ValueError):
+            TokenService(b"test-secret", default_ttl=301)
+
+    def test_records_of_expired_tokens_are_dropped(self) -> None:
+        for number in range(2000):
+            self.service.issue("hr-agent", f"task-{number}", {"hr.read_leave"}, ttl=10)
+        self.assertEqual(self.service.tracked(), 2000)
+        self.clock.now += 10 + 300 + 1
+        for number in range(100):
+            self.service.issue("hr-agent", f"later-{number}", {"hr.read_leave"}, ttl=10)
+        self.assertEqual(self.service.tracked(), 100)
+
+    def test_live_tokens_and_revocations_survive_the_clean_up(self) -> None:
+        for number in range(3000):
+            self.service.issue("hr-agent", f"short-{number}", {"email.reply"}, ttl=1)
+        self.clock.now += 301.5
+        root = self.service.issue("coordinator", "task-1", {"email.reply"})
+        child = self.service.attenuate(root, "hr-agent", {"email.reply"})
+        other = self.service.issue("hr-agent", "task-2", {"email.reply"})
+        self.service.revoke(root)
+        for number in range(2000):
+            self.service.issue("hr-agent", f"later-{number}", {"email.reply"}, ttl=1)
+        self.assertEqual(self.service.tracked(), 2003)
+        self.service.verify(other)
+        with self.assertRaises(TokenError):
+            self.service.verify(child)
+
 
 if __name__ == "__main__":
     unittest.main()
