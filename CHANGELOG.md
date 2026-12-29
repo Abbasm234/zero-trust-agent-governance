@@ -3,6 +3,22 @@
 Notable changes in each release. The format follows Keep a Changelog and the
 version numbers follow Semantic Versioning.
 
+## [1.0.0] - 2026-12-29
+
+The final submission of the capstone. The code is unchanged from 0.4.0.
+
+### Added
+
+- Adoption guide for enterprise security teams (`docs/adoption-guide.md`).
+- Diagram of the system as built (`design/architecture_built.png`) and the script
+  that draws it.
+
+### Changed
+
+- `docs/architecture.md` describes the system as built: the gateway returns a
+  decision, and the system module calls the service only for an allowed step.
+- The README and the maintenance plan describe the state of the final submission.
+
 ## [0.4.0] - 2026-12-28
 
 ### Added
