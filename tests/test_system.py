@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from ztgov.gateway import Value
+from ztgov.gateway import ToolCall, Value
 from ztgov.system import System, DEFAULT, settings
 
 
@@ -114,6 +114,38 @@ class SystemTest(unittest.TestCase):
         self.assertEqual(self.reasons(), ["ALLOWED", "BLOCKED_FLOW"])
         self.assertEqual(self.app.tools.messages, [])
         self.assertEqual(self.app.tools.tickets, [])
+
+    def keep_tokens(self):
+        kept, prepare = {}, self.app.prepare
+
+        def remember(command):
+            steps, tokens = prepare(command)
+            kept.update(tokens)
+            return steps, tokens
+
+        self.app.prepare = remember
+        return kept
+
+    def test_finished_task_leaves_no_usable_token(self):
+        kept = self.keep_tokens()
+        self.app.run("finance")
+        call = ToolCall("finance", "finance.total")
+        self.assertEqual(self.app.gateway.check(call, kept["finance"]).reason, "INVALID_TOKEN")
+        self.assertEqual(self.app.run("finance"), "IT spend AED 1250")
+
+    def test_denied_task_also_ends_its_tokens(self):
+        kept = self.keep_tokens()
+        self.app.run("external sara")
+        call = ToolCall("hr", "hr.read_leave")
+        self.assertEqual(self.app.gateway.check(call, kept["hr"]).reason, "INVALID_TOKEN")
+
+    def test_revoked_agent_stops_before_tools(self):
+        self.app.identity.revoke("helpdesk")
+        with self.assertRaises(PermissionError):
+            self.app.run("handoff")
+        self.assertFalse(self.app.tools.messages)
+        self.assertFalse(self.app.audit.records())
+        self.assertEqual(self.app.run("finance"), "IT spend AED 1250")
 
     def test_unknown_employee_makes_no_call(self):
         with self.assertRaisesRegex(ValueError, "leave sara"):
