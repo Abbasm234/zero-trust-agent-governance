@@ -9,12 +9,15 @@ capabilities its current task needs.
 
 ## Status
 
-Version 0.4.0. Three scripted roles (HR, finance, helpdesk) run through one
-gateway behind a command interface. The original HR demo is retained separately.
-The system has been tested at unit, integration, system and acceptance level and
-against 51 abuse cases that I wrote from a threat model with ten scenarios. Six
-defects found on the way are fixed and six limits are documented in
-`docs/test-plan.md`. The Mythos 5.2 red team evaluation is still pending.
+Version 1.0.0, the final submission of the capstone. Three scripted roles (HR,
+finance, helpdesk) run through one gateway behind a command interface. The original
+HR demo is retained separately. The system has been tested at unit, integration,
+system and acceptance level and against 51 abuse cases that I wrote from a threat
+model with ten scenarios. Six defects found on the way are fixed and six limits are
+documented in `docs/test-plan.md`. The code of this version is the code of version
+0.4.0. Version 1.0.0 adds an adoption guide and brings the architecture document in
+line with the system as built. The Mythos 5.2 red team evaluation has not taken
+place.
 
 ## Integrated session
 
@@ -73,6 +76,8 @@ are pinned in `requirements-dev.txt`.
 
 How the project is maintained after a release is described in
 `docs/maintenance-plan.md`, and the changes of each release in `CHANGELOG.md`.
+A security team that wants to try the framework against its own setup can start
+from `docs/adoption-guide.md`.
 
 ## Local measurements
 
@@ -99,6 +104,7 @@ These are local functional and timing checks, not a red team evaluation.
 | `v0.2.0` | Working demo and HR agent behind the gateway |
 | `v0.3.0` | Core logic and unit testing complete |
 | `v0.4.0` | Integrated system, fixes from system testing, threat model, maintenance plan |
+| `v1.0.0` | Final submission: adoption guide, architecture document for the system as built |
 
 Version numbers follow Semantic Versioning. Versions below 1.0.0 are development releases.
 
@@ -106,8 +112,8 @@ Version numbers follow Semantic Versioning. Versions below 1.0.0 are development
 
 | Folder | Contents |
 | --- | --- |
-| `docs/` | Requirements, architecture, branching approach, threat model, test plan, maintenance plan |
-| `design/` | Architecture diagram (PNG) and the script that draws it |
+| `docs/` | Requirements, architecture, branching approach, threat model, test plan, maintenance plan, adoption guide |
+| `design/` | Architecture diagrams (PNG) of the week 3 design and of the system as built, and the scripts that draw them |
 | `src/ztgov/` | Python source: identity, tokens, gateway, audit, workflows, services, system |
 | `policies/` | Policy rules read by the gateway |
 | `tests/` | Unit, integration, system, acceptance and security tests |
