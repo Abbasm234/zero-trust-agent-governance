@@ -9,14 +9,17 @@ capabilities its current task needs.
 
 ## Status
 
-The local Unit 6 prototype runs three scripted roles through one gateway.
-Its policy checks apply to the integrated command interface. The original HR
-demo is retained separately. The Mythos 5.2 evaluation is still pending.
+Version 0.4.0. Three scripted roles (HR, finance, helpdesk) run through one
+gateway behind a command interface. The original HR demo is retained separately.
+The system has been tested at unit, integration, system and acceptance level and
+against 51 abuse cases that I wrote from a threat model with ten scenarios. Six
+defects found on the way are fixed and six limits are documented in
+`docs/test-plan.md`. The Mythos 5.2 red team evaluation is still pending.
 
 ## Integrated session
 
-Run these commands from the project root with Python 3.12 and SQLite support.
-No third party runtime dependencies are required.
+Run these commands from the project root on Linux or macOS with Python 3.11 or
+later and SQLite support. No third party runtime dependencies are required.
 
 ```sh
 python3 -m venv .venv
@@ -43,6 +46,34 @@ ZTG_TTL accepts whole seconds from 1 through 300 and defaults to 300.
 ZTG_POLICY defaults to the included JSON file. An override must retain both
 external blocks and both approval rules. Restart after a policy change.
 
+## Testing
+
+```sh
+python3 run_tests.py                          # 88 tests, one line each
+python3 abuse_eval.py --list                  # 51 abuse cases, with and without the gateway
+python3 soak.py                               # 20,000 requests in one process
+ZTG_TTL=1 python3 soak.py --requests 200000   # long enough for tokens to expire
+```
+
+| Level | File | Tests |
+| --- | --- | --- |
+| Unit | `tests/test_tokens.py`, `tests/test_gateway.py`, `tests/test_agent.py` | 25 |
+| Integration | `tests/test_system.py` | 18 |
+| System | `tests/test_cli.py` | 16 |
+| Acceptance | `tests/test_acceptance.py` | 25 |
+| Security | `tests/test_abuse.py` | 4 |
+
+A passing run ends with `OK (expected failures=3)`. The three expected failures
+are requirements that do not hold yet. They are listed with the other known limits
+in `docs/test-plan.md`. The abuse cases are described in `docs/threat-model.md`.
+A workflow in `.github/workflows/tests.yml` runs all of this on Python 3.11 to 3.15
+for every push to `main` or `development`, for every pull request and once a week,
+together with a lint step and a static security scan. The tools for those two steps
+are pinned in `requirements-dev.txt`.
+
+How the project is maintained after a release is described in
+`docs/maintenance-plan.md`, and the changes of each release in `CHANGELOG.md`.
+
 ## Local measurements
 
 ```sh
@@ -67,6 +98,7 @@ These are local functional and timing checks, not a red team evaluation.
 | `v0.1.0` | Initial development: design documents, identity, tokens, gateway, audit log |
 | `v0.2.0` | Working demo and HR agent behind the gateway |
 | `v0.3.0` | Core logic and unit testing complete |
+| `v0.4.0` | Integrated system, fixes from system testing, threat model, maintenance plan |
 
 Version numbers follow Semantic Versioning. Versions below 1.0.0 are development releases.
 
@@ -74,14 +106,18 @@ Version numbers follow Semantic Versioning. Versions below 1.0.0 are development
 
 | Folder | Contents |
 | --- | --- |
-| `docs/` | Requirements, architecture and module specifications, branching approach |
-| `design/` | Architecture diagram (PNG) and its Graphviz source |
-| `src/ztgov/` | Python source: identity, tokens, gateway, audit, agent, mock tools |
+| `docs/` | Requirements, architecture, branching approach, threat model, test plan, maintenance plan |
+| `design/` | Architecture diagram (PNG) and the script that draws it |
+| `src/ztgov/` | Python source: identity, tokens, gateway, audit, workflows, services, system |
 | `policies/` | Policy rules read by the gateway |
-| `tests/` | Unit tests |
-| `demo.py` | Terminal demo of the first working version |
-| `run_agent.py` | Talk to the HR agent in the terminal |
-| `run_tests.py` | Run every unit test with one command |
+| `tests/` | Unit, integration, system, acceptance and security tests |
+| `run_system.py` | Command interface of the integrated system |
+| `evaluate.py` | Tasks and added time, with and without the gateway |
+| `abuse_eval.py` | Abuse cases, with and without the gateway |
+| `soak.py` | One long session, to watch time and memory |
+| `run_tests.py` | Run every test with one command |
+| `demo.py`, `run_agent.py` | Terminal demo and HR agent of the first working version |
+| `CHANGELOG.md` | What changed in each release |
 
 ## Setting up
 
@@ -124,12 +160,14 @@ python3 run_tests.py
 
 or `python3 -m unittest discover -s tests -v`.
 
-The code uses only the Python standard library (Python 3.10 or later).
+The code uses only the Python standard library. The workflow tests the supported
+Python versions, 3.11 to 3.15. The code still runs on Python 3.10, which reached
+end of life on 1 October 2026.
 
 ## Branches
 
 - `main` holds reviewed documentation, design files and code that passes its tests.
 - `development` holds work in progress. Changes are merged into `main` at the end of each weekly phase.
-- Short branches such as `fix/revocation` hold one change and are merged into `development`.
+- Short branches such as `fix/revocation` or `feature/unit7-system-testing` hold one change and are merged into `development`.
 
 See `docs/branching-strategy.md` for details.
