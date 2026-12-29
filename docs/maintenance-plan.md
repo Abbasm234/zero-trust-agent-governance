@@ -42,14 +42,15 @@ plan leans on automation and on rules that are easy to follow alone.
    tag, an entry in `CHANGELOG.md` and a GitHub release.
 
 A security weakness should not be described in a public issue. Private
-vulnerability reporting on GitHub will be turned on for the repository before
-`v1.0.0`.
+vulnerability reporting on GitHub is turned on for the repository, so a report
+reaches the maintainer first: open the Security tab and choose "Report a
+vulnerability".
 
 ## Version numbers
 
 Semantic Versioning. While the major version is 0, a minor version marks a
-milestone and a patch version carries fixes only. `v1.0.0` is reserved for the
-final submission. From then on: a fix raises the patch number, a new role, action or
+milestone and a patch version carries fixes only. `v1.0.0` is the final submission
+of the capstone. From then on: a fix raises the patch number, a new role, action or
 policy key raises the minor number, and a change that makes an existing policy file
 or token invalid raises the major number.
 
